@@ -17,8 +17,7 @@ const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3)
 
 const publishedIso = post.data.createdAt.toISOString()
 const modifiedIso = post.data.updatedAt?.toISOString()
-const description =
-  post.data.description ?? `${post.data.title} — writing by Peter Khoudary.`
+const description = post.data.description ?? `${post.data.title} — writing by Peter Khoudary.`
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -43,47 +42,38 @@ const jsonLd = {
   modifiedTime={modifiedIso}
 >
   <script type="application/ld+json" slot="structured-data" set:html={JSON.stringify(jsonLd)} />
-
-  {
-    tocHeadings.length > 0 && (
-      <details class="toc-mobile">
-        <summary>On this page</summary>
-        <ul class="toc-list">
-          {tocHeadings.map((heading) => (
-            <li class:list={['toc-item', `toc-level-${heading.depth}`]}>
-              <a href={`#${heading.slug}`}>{heading.text}</a>
-            </li>
-          ))}
-        </ul>
-      </details>
-    )
-  }
+  {tocHeadings.length > 0 && (
+    <details class="toc-mobile">
+      <summary>On this page</summary>
+      <ul class="toc-list">
+        {tocHeadings.map((heading) => (
+          <li class:list={['toc-item', `toc-level-${heading.depth}`]}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
 
   <article class="blog-post">
     <Content />
   </article>
 
-  {
-    tocHeadings.length > 0 && (
-      <nav class="toc-sidebar" aria-label="Table of contents">
-        <div class="toc-header">{post.data.title}</div>
-        <ul class="toc-list">
-          {tocHeadings.map((heading, idx) => (
-            <li
-              class:list={[
-                'toc-item',
-                `toc-level-${heading.depth}`,
-                { active: idx === 0 },
-              ]}
-              data-toc-id={heading.slug}
-            >
-              <a href={`#${heading.slug}`}>{heading.text}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
+  {tocHeadings.length > 0 && (
+    <nav class="toc-sidebar" aria-label="Table of contents">
+      <div class="toc-header">{post.data.title}</div>
+      <ul class="toc-list">
+        {tocHeadings.map((heading, idx) => (
+          <li
+            class:list={['toc-item', `toc-level-${heading.depth}`, { active: idx === 0 }]}
+            data-toc-id={heading.slug}
+          >
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
 </Base>
 
 <script>

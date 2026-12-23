@@ -11,26 +11,21 @@ function formatDate(date: Date): string {
 }
 ---
 
-<Base
-  title="Writing"
-  description="Essays, notes, and writing by Peter Khoudary."
->
+<Base title="Writing" description="Essays, notes, and writing by Peter Khoudary.">
   <div class="posts">
-    {
-      posts.map((post) => {
-        const slug = post.data.slug ?? post.id
-        return (
-          <a href={`/writing/${slug}`} class="post-link">
-            <div class="post-box">
-              <div class="post-title">{post.data.title}</div>
-              <time class="date" datetime={post.data.createdAt.toISOString().slice(0, 10)}>
-                {formatDate(post.data.createdAt)}
-              </time>
-            </div>
-          </a>
-        )
-      })
-    }
+    {posts.map((post) => {
+      const slug = post.data.slug ?? post.id
+      return (
+        <a href={`/writing/${slug}`} class="post-link">
+          <div class="post-box">
+            <div class="post-title">{post.data.title}</div>
+            <time class="date" datetime={post.data.createdAt.toISOString().slice(0, 10)}>
+              {formatDate(post.data.createdAt)}
+            </time>
+          </div>
+        </a>
+      )
+    })}
   </div>
 </Base>
 
@@ -49,7 +44,10 @@ function formatDate(date: Date): string {
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0.85rem 1rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
