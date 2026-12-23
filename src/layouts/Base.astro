@@ -60,6 +60,16 @@ const fullTitle = title === 'Peter Khoudary' ? title : `${title} | Peter Khoudar
 
     {includeKatex && <slot name="head" />}
     <slot name="structured-data" />
+    <script is:inline>
+      ;(() => {
+        const stored = localStorage.getItem('theme')
+        const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light'
+        document.documentElement.dataset.theme =
+          stored === 'dark' || stored === 'light' ? stored : preferred
+      })()
+    </script>
   </head>
   <body>
     <div class="contentWrapper">
@@ -72,6 +82,52 @@ const fullTitle = title === 'Peter Khoudary' ? title : `${title} | Peter Khoudar
             <a href="/writing" class="navTab">
               Writing
             </a>
+            <button
+              type="button"
+              class="themeToggle"
+              id="theme-toggle"
+              aria-label="Toggle dark mode"
+              title="Toggle dark mode"
+            >
+              <svg
+                class="icon-sun"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path>
+                <path d="M12 20v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path>
+                <path d="m17.66 17.66 1.41 1.41"></path>
+                <path d="M2 12h2"></path>
+                <path d="M20 12h2"></path>
+                <path d="m6.34 17.66-1.41 1.41"></path>
+                <path d="m19.07 4.93-1.41 1.41"></path>
+              </svg>
+              <svg
+                class="icon-moon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+            </button>
           </nav>
         </header>
         <main>
@@ -79,6 +135,29 @@ const fullTitle = title === 'Peter Khoudary' ? title : `${title} | Peter Khoudar
         </main>
       </div>
     </div>
+    <script>
+      const toggle = document.getElementById('theme-toggle')
+      const media = window.matchMedia('(prefers-color-scheme: dark)')
+
+      const applyTheme = (theme: 'light' | 'dark') => {
+        document.documentElement.dataset.theme = theme
+        toggle?.setAttribute('aria-pressed', String(theme === 'dark'))
+      }
+
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+
+      toggle?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+        localStorage.setItem('theme', next)
+        applyTheme(next)
+      })
+
+      media.addEventListener('change', (event) => {
+        if (!localStorage.getItem('theme')) {
+          applyTheme(event.matches ? 'dark' : 'light')
+        }
+      })
+    </script>
   </body>
 </html>
 
@@ -115,7 +194,46 @@ const fullTitle = title === 'Peter Khoudary' ? title : `${title} | Peter Khoudar
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 2rem;
+    gap: 1.5rem;
+  }
+
+  .themeToggle {
+    appearance: none;
+    background: none;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    color: var(--fg);
+    cursor: pointer;
+    padding: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .themeToggle:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background-color: var(--surface-hover);
+  }
+
+  .themeToggle .icon-sun {
+    display: none;
+  }
+
+  .themeToggle .icon-moon {
+    display: block;
+  }
+
+  :global(:root[data-theme='dark']) .themeToggle .icon-sun {
+    display: block;
+  }
+
+  :global(:root[data-theme='dark']) .themeToggle .icon-moon {
+    display: none;
   }
 
   @media (max-width: 1024px) {

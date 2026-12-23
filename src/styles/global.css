@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: antiquewhite;
   --fg: #111111;
   --muted: #555555;
@@ -9,6 +10,17 @@
 
   --content-max: 1000px;
   --gutter: 1.5rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151412;
+  --fg: #ede6da;
+  --muted: #a39b8f;
+  --accent: #ff6333;
+  --border: #ede6da;
+  --border-subtle: rgba(237, 230, 218, 0.22);
+  --surface-hover: rgba(237, 230, 218, 0.06);
 }
 
 * {
