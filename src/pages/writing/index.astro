@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.createdAt.getTime() - a.data.createdAt.getTime(),
+)
+
+function formatDate(date: Date): string {
+  return `${date.getUTCMonth() + 1}/${date.getUTCDate()}/${date.getUTCFullYear()}`
+}
+---
+
+<Base
+  title="Writing"
+  description="Essays, notes, and writing by Peter Khoudary."
+>
+  <div class="posts">
+    {
+      posts.map((post) => {
+        const slug = post.data.slug ?? post.id
+        return (
+          <a href={`/writing/${slug}`} class="post-link">
+            <div class="post-box">
+              <div class="post-title">{post.data.title}</div>
+              <time class="date" datetime={post.data.createdAt.toISOString().slice(0, 10)}>
+                {formatDate(post.data.createdAt)}
+              </time>
+            </div>
+          </a>
+        )
+      })
+    }
+  </div>
+</Base>
+
+<style>
+  .posts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .post-link {
+    display: block;
+  }
+
+  .post-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .post-box:hover {
+    border-color: var(--muted);
+    background-color: var(--surface-hover);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .post-title {
+    font-size: 1.45rem;
+    line-height: 1.3;
+  }
+
+  .date {
+    font-size: 1rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .post-box {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      padding: 0.85rem 0.9rem;
+    }
+
+    .post-title {
+      font-size: 1.2rem;
+    }
+
+    .date {
+      font-size: 0.9rem;
+    }
+  }
+</style>

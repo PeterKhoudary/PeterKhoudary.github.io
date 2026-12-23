@@ -27,4 +27,4 @@ Long before I actually built this site, I had decided that the first post would 
 
 ## Health is subjective.
 
-$$\sum_{v \in V} deg(v) = 2m \in \mathcal{O}(n)$$
+$$\sum_{v \in V} \deg(v) = 2m \in \mathcal{O}(n)$$
