@@ -1,6 +1,6 @@
 # Peter Khoudary — Personal Website
 
-Minimal static blog built with [Astro](https://astro.build) and TypeScript, hosted at **[peterkhoudary.com](https://peterkhoudary.com)**.
+Minimal static blog built with [Astro](https://astro.build) and TypeScript, hosted via Cloudflare at **[peterkhoudary.com](https://peterkhoudary.com)**.
 
 ## Adding a Post
 
