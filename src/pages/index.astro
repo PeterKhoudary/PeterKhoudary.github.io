@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base
+  title="Peter Khoudary"
+  description="Personal website and essays by Peter Khoudary."
+>
+  <div class="imgWrapper">
+    <img src="/assets/mountains.jpg" alt="Mountain landscape" class="mainImage" />
+    <p>
+      If you have any critiques, compliments, or requests (for either my writing or the site), I'd
+      be thrilled to hear it. If you're reading this, I guarantee you have some way to contact me.
+      I'm easy to find.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .imgWrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .mainImage {
+    border: 4px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 640px) {
+    .mainImage {
+      border-width: 2px;
+      margin-bottom: 1rem;
+    }
+  }
+</style>

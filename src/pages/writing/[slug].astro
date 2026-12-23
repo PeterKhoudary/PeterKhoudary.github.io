@@ -1,0 +1,230 @@
+---
+import { getCollection, render } from 'astro:content'
+import 'katex/dist/katex.min.css'
+import Base from '../../layouts/Base.astro'
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing', ({ data }) => !data.draft)
+  return posts.map((post) => ({
+    params: { slug: post.data.slug ?? post.id },
+    props: { post },
+  }))
+}
+
+const { post } = Astro.props
+const { Content, headings } = await render(post)
+const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3)
+
+const publishedIso = post.data.createdAt.toISOString()
+const modifiedIso = post.data.updatedAt?.toISOString()
+const description =
+  post.data.description ?? `${post.data.title} — writing by Peter Khoudary.`
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description,
+  datePublished: publishedIso,
+  ...(modifiedIso ? { dateModified: modifiedIso } : {}),
+  author: {
+    '@type': 'Person',
+    name: 'Peter Khoudary',
+  },
+  url: new URL(Astro.url.pathname, Astro.site).toString(),
+}
+---
+
+<Base
+  title={post.data.title}
+  description={description}
+  ogType="article"
+  publishedTime={publishedIso}
+  modifiedTime={modifiedIso}
+>
+  <script type="application/ld+json" slot="structured-data" set:html={JSON.stringify(jsonLd)} />
+
+  {
+    tocHeadings.length > 0 && (
+      <details class="toc-mobile">
+        <summary>On this page</summary>
+        <ul class="toc-list">
+          {tocHeadings.map((heading) => (
+            <li class:list={['toc-item', `toc-level-${heading.depth}`]}>
+              <a href={`#${heading.slug}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
+
+  <article class="blog-post">
+    <Content />
+  </article>
+
+  {
+    tocHeadings.length > 0 && (
+      <nav class="toc-sidebar" aria-label="Table of contents">
+        <div class="toc-header">{post.data.title}</div>
+        <ul class="toc-list">
+          {tocHeadings.map((heading, idx) => (
+            <li
+              class:list={[
+                'toc-item',
+                `toc-level-${heading.depth}`,
+                { active: idx === 0 },
+              ]}
+              data-toc-id={heading.slug}
+            >
+              <a href={`#${heading.slug}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+</Base>
+
+<script>
+  const tocItems = Array.from(document.querySelectorAll<HTMLLIElement>('.toc-item[data-toc-id]'))
+  if (tocItems.length > 0) {
+    const headings = tocItems
+      .map((item) => document.getElementById(item.dataset.tocId ?? ''))
+      .filter((el): el is HTMLElement => el !== null)
+
+    const setActive = (id: string) => {
+      for (const item of tocItems) {
+        item.classList.toggle('active', item.dataset.tocId === id)
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        if (visible[0]?.target.id) {
+          setActive(visible[0].target.id)
+        }
+      },
+      { rootMargin: '-10% 0px -75% 0px', threshold: 0 },
+    )
+
+    headings.forEach((h) => observer.observe(h))
+    tocItems.forEach((item) => {
+      item.querySelector('a')?.addEventListener('click', () => {
+        if (item.dataset.tocId) setActive(item.dataset.tocId)
+      })
+    })
+  }
+</script>
+
+<style>
+  .blog-post {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .toc-mobile {
+    display: none;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .toc-mobile summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .toc-mobile .toc-list {
+    margin-top: 0.5rem;
+  }
+
+  .toc-sidebar {
+    position: fixed;
+    left: calc(50% + min(500px, 50vw) + 1.5rem);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 200px;
+    max-height: 80vh;
+    overflow-y: auto;
+    border-left: 2px solid var(--border);
+    padding-left: 1rem;
+  }
+
+  @media (max-width: 1460px) {
+    .toc-sidebar {
+      display: none;
+    }
+
+    .toc-mobile {
+      display: block;
+    }
+  }
+
+  .toc-header {
+    font-weight: 600;
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    pointer-events: none;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .toc-item {
+    margin: 0.25rem 0;
+  }
+
+  .toc-item a {
+    display: block;
+    padding: 0.25rem 0;
+    text-decoration: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: color 0.2s;
+  }
+
+  .toc-item a:hover {
+    color: var(--fg);
+  }
+
+  .toc-item.active a {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .toc-level-1 {
+    padding-left: 0;
+  }
+
+  .toc-level-2 {
+    padding-left: 1rem;
+  }
+
+  .toc-level-3 {
+    padding-left: 2rem;
+  }
+
+  @media (max-width: 640px) {
+    .toc-item a {
+      padding: 0.35rem 0;
+      font-size: 0.95rem;
+    }
+  }
+</style>

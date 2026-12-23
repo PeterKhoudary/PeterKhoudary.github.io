@@ -1,0 +1,136 @@
+---
+import '../styles/global.css'
+
+interface Props {
+  title?: string
+  description?: string
+  ogType?: 'website' | 'article'
+  ogImage?: string
+  publishedTime?: string
+  modifiedTime?: string
+  includeKatex?: boolean
+}
+
+const {
+  title = 'Peter Khoudary',
+  description = 'Personal website and writing by Peter Khoudary.',
+  ogType = 'website',
+  ogImage = '/assets/mountains.jpg',
+  publishedTime,
+  modifiedTime,
+  includeKatex = false,
+} = Astro.props
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
+const ogImageUrl = new URL(ogImage, Astro.site)
+const fullTitle = title === 'Peter Khoudary' ? title : `${title} | Peter Khoudary`
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/assets/push.jpg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Peter Khoudary — Writing"
+      href={new URL('/rss.xml', Astro.site)}
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Peter Khoudary" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {includeKatex && <slot name="head" />}
+    <slot name="structured-data" />
+  </head>
+  <body>
+    <div class="contentWrapper">
+      <div class="mainContent">
+        <header class="headerContent">
+          <a href="/" class="navTab">Peter Khoudary</a>
+          <nav class="sideLinks" aria-label="Main navigation">
+            <a href="/writing" class="navTab">Writing</a>
+          </nav>
+        </header>
+        <main>
+          <slot />
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
+<style>
+  .contentWrapper {
+    display: flex;
+    justify-content: center;
+  }
+
+  .mainContent {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--content-max);
+    padding: 0 var(--gutter) 4rem;
+  }
+
+  .headerContent {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg);
+    padding: 1.25rem 0;
+    gap: 1rem;
+  }
+
+  .navTab {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .sideLinks {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  @media (max-width: 1024px) {
+    .navTab {
+      font-size: 1.65rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .headerContent {
+      padding: 1rem 0;
+    }
+
+    .navTab {
+      font-size: 1.35rem;
+    }
+
+    .sideLinks {
+      gap: 1rem;
+    }
+  }
+</style>
