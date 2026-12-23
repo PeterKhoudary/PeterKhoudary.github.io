@@ -1,13 +1,14 @@
 # Hosting & Deployment
 
-## Active Host: Cloudflare Pages (`peterkhoudary.com`)
+## Active Host: Cloudflare Workers Static Assets (`peterkhoudary.com`)
 
 - **Connected repo:** `PeterKhoudary/PeterKhoudary.github.io` (`main` branch)
+- **Project name:** `peterkhoudary-com` (defined in `wrangler.jsonc`)
 - **Build command:** `npm run build`
-- **Build output directory:** `dist`
-- **Environment variable:** `NODE_VERSION=22`
+- **Deploy command:** `npx wrangler deploy`
+- **Static assets directory:** `./dist` (configured in `wrangler.jsonc`)
 
-Every push to `main` builds and publishes automatically to `https://peterkhoudary.com`. Non-`main` branches and PRs automatically get a `*.pages.dev` preview URL.
+Every push to `main` builds and publishes automatically to `https://peterkhoudary.com`. Non-`main` branches and PRs automatically get preview URLs.
 
 ## CI
 
@@ -21,4 +22,4 @@ To switch back to GitHub Pages:
 
 1. In GitHub repo **Settings → Pages**, set **Source** to **GitHub Actions**.
 2. In the **Actions** tab, run **Deploy to GitHub Pages (Manual)** (or uncomment `push: branches: [main]` in `.github/workflows/deploy.yml` for automatic deploys).
-3. If moving off `peterkhoudary.com`, update `site` in `astro.config.ts` and `Sitemap:` in `public/robots.txt` back to `https://peterkhoudary.github.io`, and pause or delete the Cloudflare Pages project.
+3. If moving off `peterkhoudary.com`, update `site` in `astro.config.ts` and `Sitemap:` in `public/robots.txt` back to `https://peterkhoudary.github.io`, and pause or delete the Cloudflare Worker project.
